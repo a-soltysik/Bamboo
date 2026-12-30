@@ -2,14 +2,14 @@
 
 ## 1. Package foundation
 
-- [ ] 1.1 Complete [B01](bamboo/B01-package.md); verify inert and pre-project loading, nested consumers, relocated paths, checksum rejection, and the standalone CTest listing on the approved toolchains.
-- [ ] 1.2 Complete [B02.1](bamboo/B02-features.md#b021-registry-and-declarations); verify feature declarations register metadata without applying features and reject malformed declarations.
-- [ ] 1.3 Complete [B02.2](bamboo/B02-features.md#b022-conflict-declarations); verify unknown, duplicate, self, and asymmetric conflict declarations fail during package loading.
-- [ ] 1.4 Complete [B02.3](bamboo/B02-features.md#b023-project-and-target-state); verify project and target state stays isolated across directories and configure runs.
-- [ ] 1.5 Complete [B02.4](bamboo/B02-features.md#b024-public-registration-and-ownership); verify public calls, registration limits, supported types, and target ownership checks.
-- [ ] 1.6 Complete [B02.5](bamboo/B02-features.md#b025-effective-feature-selection); verify defaults, additions, exclusions, inheritance, and type compatibility resolve as specified.
-- [ ] 1.7 Complete [B02.6](bamboo/B02-features.md#b026-validation-and-application); verify all selected features validate before any apply callback and then apply in registration order.
-- [ ] 1.8 Complete [B02.7](bamboo/B02-features.md#b027-finalization-and-integration); verify each participating project finalizes once and the assembled package passes consumer checks.
+- [x] 1.1 Complete [B01](bamboo/B01-package.md); verify inert and pre-project loading, nested consumers, relocated paths, checksum rejection, and the standalone CTest listing on the approved toolchains.
+- [x] 1.2 Complete [B02.1](bamboo/B02-features.md#b021-registry-and-declarations); verify feature declarations register metadata without applying features and reject malformed declarations.
+- [x] 1.3 Complete [B02.2](bamboo/B02-features.md#b022-conflict-declarations); verify unknown, duplicate, self, and asymmetric conflict declarations fail during package loading.
+- [x] 1.4 Complete [B02.3](bamboo/B02-features.md#b023-project-and-target-state); verify project and target state stays isolated across directories and configure runs.
+- [x] 1.5 Complete [B02.4](bamboo/B02-features.md#b024-public-registration-and-ownership); verify public calls, registration limits, supported types, and target ownership checks.
+- [x] 1.6 Complete [B02.5](bamboo/B02-features.md#b025-effective-feature-selection); verify defaults, additions, exclusions, inheritance, and type compatibility resolve as specified.
+- [x] 1.7 Complete [B02.6](bamboo/B02-features.md#b026-validation-and-application); verify all selected features validate before any apply callback and then apply in registration order.
+- [x] 1.8 Complete [B02.7](bamboo/B02-features.md#b027-finalization-and-integration); verify each participating project finalizes once and the assembled package passes consumer checks.
 - [ ] 1.9 Complete [B03](bamboo/B03-ci.md); verify each CI job uses its intended compiler, both NVCC jobs build the mixed-language smoke target, and CPU jobs need no CUDA.
 - [ ] 1.10 Complete [B04](bamboo/B04-setup.md); configure, build, and rebuild C++ and mixed CUDA targets from plain shells while preserving explicit compiler selection and Linux behavior.
 
