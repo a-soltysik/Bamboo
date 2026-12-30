@@ -1,0 +1,49 @@
+# Tasks
+
+## 1. Package foundation
+
+- [ ] 1.1 Complete [B01](bamboo/B01-package.md); verify inert and pre-project loading, nested consumers, relocated paths, checksum rejection, and the standalone CTest listing on the approved toolchains.
+- [ ] 1.2 Complete [B02.1](bamboo/B02-features.md#b021-registry-and-declarations); verify feature declarations register metadata without applying features and reject malformed declarations.
+- [ ] 1.3 Complete [B02.2](bamboo/B02-features.md#b022-conflict-declarations); verify unknown, duplicate, self, and asymmetric conflict declarations fail during package loading.
+- [ ] 1.4 Complete [B02.3](bamboo/B02-features.md#b023-project-and-target-state); verify project and target state stays isolated across directories and configure runs.
+- [ ] 1.5 Complete [B02.4](bamboo/B02-features.md#b024-public-registration-and-ownership); verify public calls, registration limits, supported types, and target ownership checks.
+- [ ] 1.6 Complete [B02.5](bamboo/B02-features.md#b025-effective-feature-selection); verify defaults, additions, exclusions, inheritance, and type compatibility resolve as specified.
+- [ ] 1.7 Complete [B02.6](bamboo/B02-features.md#b026-validation-and-application); verify all selected features validate before any apply callback and then apply in registration order.
+- [ ] 1.8 Complete [B02.7](bamboo/B02-features.md#b027-finalization-and-integration); verify each participating project finalizes once and the assembled package passes consumer checks.
+- [ ] 1.9 Complete [B03](bamboo/B03-ci.md); verify each CI job uses its intended compiler, both NVCC jobs build the mixed-language smoke target, and CPU jobs need no CUDA.
+- [ ] 1.10 Complete [B04](bamboo/B04-setup.md); configure, build, and rebuild C++ and mixed CUDA targets from plain shells while preserving explicit compiler selection and Linux behavior.
+
+## 2. Project checks
+
+- [ ] 2.1 Complete [B05](bamboo/B05-compiler-options.md); inspect C++ and CUDA option routing and verify independent warning escalation on selected targets.
+- [ ] 2.2 Complete [B06](bamboo/B06-cache-visibility.md); compare basic and advanced cache listings across reconfiguration and verify user values persist.
+- [ ] 2.3 Complete [B07](bamboo/B07-format-checks.md); verify aggregate isolation, late source discovery, controlled format failure, and the production missing-tool diagnostic through CTest.
+- [ ] 2.4 Complete [B08](bamboo/B08-text-checks.md); exercise every text rule, ignored and binary exclusions, nested ownership, and non-mutating failures in a temporary worktree.
+- [ ] 2.5 Complete [B09](bamboo/B09-public-headers.md); verify compiled and header-only libraries, default builds, isolated aggregates, missing includes, and private dependency leaks.
+- [ ] 2.6 Complete [B10](bamboo/B10-compile-commands.md); verify database links and copies, disabled and nested consumers, and switching presets.
+- [ ] 2.7 Complete [B11](bamboo/B11-cxx-analysis.md); verify each analyzer mode, generated inputs, partial rebuilds, and real parallel analyzer work.
+- [ ] 2.8 Complete [B12](bamboo/B12-cuda-analysis.md); verify independent host/device diagnostics and CUDA-only analysis on both platforms without requiring a GPU.
+
+## 3. Compilation and diagnostics
+
+- [ ] 3.1 Complete [B13](bamboo/B13-cuda-properties-ipo.md); inspect compile and device-link commands and verify library/executable placement, both runtime linkages, separable compilation, and IPO.
+- [ ] 3.2 Complete [B14](bamboo/B14-unity-pch.md); verify all Unity/PCH combinations, project isolation, mixed-language checks, analyzer conflicts, and public-header checks.
+- [ ] 3.3 Complete [B15](bamboo/B15-sanitizers.md); verify supported and rejected combinations, runtime propagation through static libraries, and controlled executable failures on the required platforms.
+- [ ] 3.4 Complete [B16](bamboo/B16-stl-hardening.md); verify Release, PCH, and sanitizer combinations and confirm unsupported configurations fail without changing external targets.
+- [ ] 3.5 Complete [B17](bamboo/B17-compute-sanitizer.md); verify CTest labels without hardware and record separate local GPU results for clean, failing, and isolated retry cases.
+- [ ] 3.6 Complete [B18](bamboo/B18-ccache.md); observe a real cache hit and header invalidation and verify defaults, exclusions, launcher order, MSVC, and NVCC.
+- [ ] 3.7 Complete [B19](bamboo/B19-build-profiling.md); compare Ninja and CMake builds, preserve reports on no-op builds, and reject unsupported CMake only when selected.
+
+## 4. Generated files and adoption evidence
+
+- [ ] 4.1 Complete [B20](bamboo/B20-configuration-headers.md); verify output paths, visibility, extra dependencies, collision rejection, and stable timestamps.
+- [ ] 4.2 Complete [B21](bamboo/B21-embedded-resources.md); verify exact bytes, named access, collisions, deterministic enumeration, and recompilation of only the generated source.
+- [ ] 4.3 Complete [B22](bamboo/B22-build-git-metadata.md); verify missing Git, nested repositories, source archives, and clean/dirty transitions without treating query failures as clean.
+- [ ] 4.4 Complete [B23](bamboo/B23-ide-organization.md); verify nested paths, existing folders, shared files, generated headers, and documented generator limitations.
+- [ ] 4.5 Complete [B24](bamboo/B24-configuration-summary.md); verify caller isolation, tool versions, overrides, and no output or version probes without an explicit request.
+- [ ] 4.6 Complete [B25](bamboo/B25-adoption.md) for one exact revision; run standalone and published-package consumer checks, review registered features and deferred capabilities, verify the MIT license in the archive, and submit evidence for owner review.
+
+## Workflow follow-up
+
+- Consumer migrations remain in the Panda and Drip repositories and require their own approved changes.
+- Keep the Bamboo release gate separate from B25 qualification; do not publish from this plan alone.
