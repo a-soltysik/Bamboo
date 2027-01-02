@@ -15,10 +15,15 @@ CPMAddPackage(
     GIT_TAG <reviewed-commit-sha>
 )
 
+bamboo_setup()
 project(consumer LANGUAGES CXX)
 ```
 
-The immutable consumer pin is pending the B25 adoption review.
+Call `bamboo_setup()` after loading Bamboo and before `project()`. It is
+optional and inert outside Windows x64 with the Ninja generator. On supported
+MSVC builds it prepares the environment for separate configure and build
+processes while preserving compiler and toolchain selections. The immutable
+consumer pin is pending the B25 adoption review.
 
 ## Configure a consumer
 
@@ -65,7 +70,8 @@ ctest --preset linux-gcc-cuda --parallel
 `windows-msvc-cuda` is the corresponding Windows preset. `local-gpu` selects
 the native CUDA architecture for physical GPU diagnostics. All preset build
 trees are under `build/<preset-name>/`. On Windows, start from a shell with
-the MSVC environment initialized.
+the MSVC environment initialized, or call `bamboo_setup()` before the
+consumer's `project()` to test from plain PowerShell.
 
 The original direct commands from the repository root remain available:
 

@@ -11,9 +11,11 @@
 - [x] 1.7 Complete [B02.6](bamboo/B02-features.md#b026-validation-and-application); verify all selected features validate before any apply callback and then apply in registration order.
 - [x] 1.8 Complete [B02.7](bamboo/B02-features.md#b027-finalization-and-integration); verify each participating project finalizes once and the assembled package passes consumer checks.
 - [x] 1.9 Complete [B03](bamboo/B03-ci.md); verify each CI job uses its intended compiler, both NVCC jobs build the mixed-language smoke target, and CPU jobs need no CUDA.
-- [ ] 1.10 Complete [B04](bamboo/B04-setup.md); configure, build, and rebuild C++ and mixed CUDA targets from plain shells while preserving explicit compiler selection and Linux behavior.
+- [x] 1.10 Complete [B04](bamboo/B04-setup.md); configure, build, and rebuild C++ and mixed CUDA targets from plain shells while preserving explicit compiler selection and Linux behavior.
 
 **B03 CI evidence (2027-01-02).** GitHub Actions run 53300773578 at commit dcece5e passed all six jobs. CPU suites passed 53/53 cases; each CUDA suite passed the mixed smoke case. CMake/CTest were 4.5.2 in five jobs and 3.31.12 in the Linux GCC compatibility job; Ninja was 1.13.2. C++ identities were GNU, Clang, and MSVC 19.52.37032. NVCC was 13.5.79 with CUDA Toolkit 13.5.1 (Linux APT package 13.5.1-1). The mixed target compiled and linked for architecture 89 with static CUDA Runtime and did not execute its kernel. Physical-GPU native evidence remains unavailable locally.
+
+**B04 local evidence (2027-01-02).** Windows x64, CMake/CTest 4.4.2, Ninja 1.13.2 and MSVC 19.51.36260.0. All six Windows CPU setup cases passed, including package-load inertness, plain-PowerShell configure/build/reconfigure/clean rebuild/no-op, refreshed environment use by a separate process, explicit MSVC and GNU compilers, `CC`/`CXX`, toolchain and launcher preservation, nested setup calls and isolated missing-MSVC failure. The Windows CUDA setup case passed with NVCC 13.4.92 and verified cross-file device linking plus final executable linking without running a kernel. The unit test covers Linux and non-Ninja no-op behavior; the live Linux preset remains in the CI matrix. Local WSL was unavailable because the WSL service denied distro enumeration.
 
 ## 2. Project checks
 

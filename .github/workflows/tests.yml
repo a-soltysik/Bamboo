@@ -77,3 +77,11 @@ jobs:
         shell: bash
         run: |
           cat "build/${{ matrix.preset }}/work/integration.cuda.mixed/cuda-smoke-evidence.txt"
+      - name: Show plain-shell MSVC setup evidence
+        if: matrix.preset == 'windows-msvc'
+        shell: bash
+        run: cat "build/${{ matrix.preset }}/work/integration.setup.plain-shell/setup-evidence.txt"
+      - name: Show plain-shell mixed CUDA setup evidence
+        if: matrix.preset == 'windows-msvc-cuda'
+        shell: bash
+        run: cat "build/${{ matrix.preset }}/work/integration.setup.mixed-cuda/mixed-cuda-evidence.txt"

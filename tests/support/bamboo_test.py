@@ -46,11 +46,11 @@ def _failure(phase, command, cwd, expected, actual, output):
     )
 
 
-def run(phase, command, cwd=None, timeout=300):
+def run(phase, command, cwd=None, timeout=300, env=None):
     command = [str(arg) for arg in command]
     cwd = Path(cwd or context()["work"])
     try:
-        result = subprocess.run(command, cwd=cwd, text=True, encoding="utf-8", errors="replace", capture_output=True, timeout=timeout)
+        result = subprocess.run(command, cwd=cwd, env=env, text=True, encoding="utf-8", errors="replace", capture_output=True, timeout=timeout)
     except (OSError, subprocess.TimeoutExpired) as error:
         output = getattr(error, "stderr", "") or ""
         _failure(phase, command, cwd, f"exit 0 within {timeout}s", str(error), output)
@@ -78,7 +78,7 @@ def expect_failure(phase, command, expected, cwd=None, timeout=300):
     return result
 
 
-def configure(source, build, extra=(), compiler=True):
+def configure(source, build, extra=(), compiler=True, env=None):
     test = context()
     command = [test["cmake"], "-S", source, "-B", build, "-G", test["generator"]]
     if test["platform"]:
@@ -98,15 +98,15 @@ def configure(source, build, extra=(), compiler=True):
                 command.append(f"-D{name}={value}")
         command.append(f"-DCMAKE_BUILD_TYPE={test['configuration']}")
     command.extend(str(arg) for arg in extra)
-    return run(f"Configure {source}", command)
+    return run(f"Configure {source}", command, env=env)
 
 
-def build(build_dir):
+def build(build_dir, env=None):
     test = context()
     command = [test["cmake"], "--build", build_dir, "--parallel", "1"]
     if test["configuration"]:
         command.extend(["--config", test["configuration"]])
-    return run(f"Build {build_dir}", command)
+    return run(f"Build {build_dir}", command, env=env)
 
 
 def ctest(build_dir):
