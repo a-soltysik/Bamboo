@@ -71,6 +71,9 @@ function(bamboo_add_test script)
         --cmake "${CMAKE_COMMAND}"
         --ctest "${CMAKE_CTEST_COMMAND}"
         --cxx-compiler "${BAMBOO_TEST_CXX_COMPILER}"
+        --cuda-compiler "${BAMBOO_TEST_CUDA_COMPILER}"
+        --cuda-host-compiler "${BAMBOO_TEST_CUDA_HOST_COMPILER}"
+        --cuda-architectures "${BAMBOO_TEST_CUDA_ARCHITECTURES}"
         --cpm-module "${BAMBOO_TEST_CPM_MODULE}"
     )
     set_tests_properties("${_test_name}" PROPERTIES

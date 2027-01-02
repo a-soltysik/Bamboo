@@ -23,6 +23,9 @@ def context():
         "cmake": os.environ["BAMBOO_TEST_CMAKE"],
         "ctest": os.environ["BAMBOO_TEST_CTEST"],
         "cxx": os.environ["BAMBOO_TEST_CXX_COMPILER"],
+        "cuda": os.environ["BAMBOO_TEST_CUDA_COMPILER"],
+        "cuda_host": os.environ["BAMBOO_TEST_CUDA_HOST_COMPILER"],
+        "cuda_architectures": os.environ["BAMBOO_TEST_CUDA_ARCHITECTURES"],
         "cpm_module": os.environ["BAMBOO_TEST_CPM_MODULE"],
     }
 
@@ -89,8 +92,11 @@ def configure(source, build, extra=(), compiler=True):
     digest = os.environ.get("BAMBOO_TEST_ARCHIVE_SHA256")
     if archive:
         command.extend([f"-DBAMBOO_TEST_ARCHIVE={Path(archive).as_posix()}", f"-DBAMBOO_TEST_ARCHIVE_SHA256={digest}"])
-    if compiler and test["cxx"]:
-        command.append(f"-DCMAKE_CXX_COMPILER={test['cxx']}")
+    if compiler:
+        for name, value in (("CMAKE_CXX_COMPILER", test["cxx"]), ("CMAKE_CUDA_COMPILER", test["cuda"]), ("CMAKE_CUDA_HOST_COMPILER", test["cuda_host"]), ("CMAKE_CUDA_ARCHITECTURES", test["cuda_architectures"])):
+            if value:
+                command.append(f"-D{name}={value}")
+        command.append(f"-DCMAKE_BUILD_TYPE={test['configuration']}")
     command.extend(str(arg) for arg in extra)
     return run(f"Configure {source}", command)
 
@@ -149,6 +155,9 @@ def _main():
     parser.add_argument("--cmake", required=True)
     parser.add_argument("--ctest", required=True)
     parser.add_argument("--cxx-compiler", default="")
+    parser.add_argument("--cuda-compiler", default="")
+    parser.add_argument("--cuda-host-compiler", default="")
+    parser.add_argument("--cuda-architectures", default="")
     parser.add_argument("--cpm-module", default="")
     args = parser.parse_args()
     case = Path(args.case).resolve()
@@ -171,10 +180,13 @@ def _main():
         "BAMBOO_TEST_WORK_DIR": str(work),
         "BAMBOO_TEST_GENERATOR": args.generator,
         "BAMBOO_TEST_GENERATOR_PLATFORM": args.generator_platform,
-        "BAMBOO_TEST_CONFIGURATION": "Debug" if "Visual Studio" in args.generator or "Multi-Config" in args.generator or "Xcode" in args.generator else "",
+        "BAMBOO_TEST_CONFIGURATION": "Debug",
         "BAMBOO_TEST_CMAKE": args.cmake,
         "BAMBOO_TEST_CTEST": args.ctest,
         "BAMBOO_TEST_CXX_COMPILER": args.cxx_compiler,
+        "BAMBOO_TEST_CUDA_COMPILER": args.cuda_compiler,
+        "BAMBOO_TEST_CUDA_HOST_COMPILER": args.cuda_host_compiler,
+        "BAMBOO_TEST_CUDA_ARCHITECTURES": args.cuda_architectures,
         "BAMBOO_TEST_CPM_MODULE": args.cpm_module,
     })
     support = str(Path(__file__).resolve().parent)

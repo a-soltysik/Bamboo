@@ -1,0 +1,201 @@
+{
+  "version": 6,
+  "cmakeMinimumRequired": {
+    "major": 3,
+    "minor": 31,
+    "patch": 0
+  },
+  "configurePresets": [
+    {
+      "name": "base",
+      "hidden": true,
+      "generator": "Ninja",
+      "binaryDir": "${sourceDir}/../build/${presetName}",
+      "cacheVariables": {
+        "BAMBOO_TEST_CPM_MODULE": "$env{BAMBOO_TEST_CPM_MODULE}"
+      }
+    },
+    {
+      "name": "windows-msvc",
+      "inherits": "base",
+      "condition": {
+        "type": "equals",
+        "lhs": "${hostSystemName}",
+        "rhs": "Windows"
+      },
+      "cacheVariables": {
+        "CMAKE_CXX_COMPILER": "cl"
+      }
+    },
+    {
+      "name": "windows-msvc-cuda",
+      "inherits": "windows-msvc",
+      "cacheVariables": {
+        "CMAKE_CUDA_COMPILER": "nvcc",
+        "CMAKE_CUDA_HOST_COMPILER": "cl",
+        "CMAKE_CUDA_ARCHITECTURES": "89"
+      }
+    },
+    {
+      "name": "linux-gcc",
+      "inherits": "base",
+      "condition": {
+        "type": "equals",
+        "lhs": "${hostSystemName}",
+        "rhs": "Linux"
+      },
+      "cacheVariables": {
+        "CMAKE_CXX_COMPILER": "g++"
+      }
+    },
+    {
+      "name": "linux-gcc-cuda",
+      "inherits": "linux-gcc",
+      "cacheVariables": {
+        "CMAKE_CUDA_COMPILER": "nvcc",
+        "CMAKE_CUDA_HOST_COMPILER": "g++",
+        "CMAKE_CUDA_ARCHITECTURES": "89"
+      }
+    },
+    {
+      "name": "linux-clang",
+      "inherits": "base",
+      "condition": {
+        "type": "equals",
+        "lhs": "${hostSystemName}",
+        "rhs": "Linux"
+      },
+      "cacheVariables": {
+        "CMAKE_CXX_COMPILER": "clang++"
+      }
+    },
+    {
+      "name": "local-gpu",
+      "inherits": "base",
+      "cacheVariables": {
+        "CMAKE_CUDA_COMPILER": "nvcc",
+        "CMAKE_CUDA_ARCHITECTURES": "native"
+      }
+    }
+  ],
+  "testPresets": [
+    {
+      "name": "base",
+      "hidden": true,
+      "output": {
+        "outputOnFailure": true
+      },
+      "execution": {
+        "noTestsAction": "error"
+      }
+    },
+    {
+      "name": "cpu",
+      "hidden": true,
+      "inherits": "base",
+      "filter": {
+        "exclude": {
+          "label": "^env-(cuda|gpu)$"
+        }
+      }
+    },
+    {
+      "name": "cuda",
+      "hidden": true,
+      "inherits": "base",
+      "filter": {
+        "include": {
+          "label": "^env-cuda$"
+        },
+        "exclude": {
+          "label": "^env-gpu$"
+        }
+      }
+    },
+    {
+      "name": "windows-msvc",
+      "configurePreset": "windows-msvc",
+      "inherits": "cpu",
+      "condition": {
+        "type": "equals",
+        "lhs": "${hostSystemName}",
+        "rhs": "Windows"
+      },
+      "filter": {
+        "exclude": {
+          "label": "^env-(cuda|gpu|linux|gcc|clang)$"
+        }
+      }
+    },
+    {
+      "name": "windows-msvc-cuda",
+      "configurePreset": "windows-msvc-cuda",
+      "inherits": "cuda",
+      "condition": {
+        "type": "equals",
+        "lhs": "${hostSystemName}",
+        "rhs": "Windows"
+      },
+      "filter": {
+        "exclude": {
+          "label": "^env-(gpu|linux|gcc|clang)$"
+        }
+      }
+    },
+    {
+      "name": "linux-gcc",
+      "configurePreset": "linux-gcc",
+      "inherits": "cpu",
+      "condition": {
+        "type": "equals",
+        "lhs": "${hostSystemName}",
+        "rhs": "Linux"
+      },
+      "filter": {
+        "exclude": {
+          "label": "^env-(cuda|gpu|windows|msvc|clang)$"
+        }
+      }
+    },
+    {
+      "name": "linux-gcc-cuda",
+      "configurePreset": "linux-gcc-cuda",
+      "inherits": "cuda",
+      "condition": {
+        "type": "equals",
+        "lhs": "${hostSystemName}",
+        "rhs": "Linux"
+      },
+      "filter": {
+        "exclude": {
+          "label": "^env-(gpu|windows|msvc|clang)$"
+        }
+      }
+    },
+    {
+      "name": "linux-clang",
+      "configurePreset": "linux-clang",
+      "inherits": "cpu",
+      "condition": {
+        "type": "equals",
+        "lhs": "${hostSystemName}",
+        "rhs": "Linux"
+      },
+      "filter": {
+        "exclude": {
+          "label": "^env-(cuda|gpu|windows|msvc|gcc)$"
+        }
+      }
+    },
+    {
+      "name": "local-gpu",
+      "configurePreset": "local-gpu",
+      "inherits": "base",
+      "filter": {
+        "include": {
+          "label": "^env-gpu$"
+        }
+      }
+    }
+  ]
+}

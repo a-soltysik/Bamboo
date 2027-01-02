@@ -39,9 +39,35 @@ See [`LICENSE`](LICENSE) for the MIT license.
 
 ## Development
 
-The standalone suite requires Python 3. Package integration cases also require
-a C++ compiler and a local CPM-compatible module. Set `BAMBOO_TEST_CPM_MODULE`
-to that file; Bamboo does not pin or download a CPM version.
+The standalone suite requires CMake and CTest 3.31 or newer, Ninja, Python 3,
+and a local CPM-compatible module. Set `BAMBOO_TEST_CPM_MODULE` to that file;
+Bamboo does not pin a CPM version for consumers. The shared presets select the
+host compiler and test cases. The Linux CPU example is:
+
+```sh
+export BAMBOO_TEST_CPM_MODULE=/path/to/CPM.cmake
+cd tests
+cmake --list-presets
+ctest --list-presets
+cmake --preset linux-gcc
+ctest --preset linux-gcc --parallel
+```
+
+Use `windows-msvc` or `linux-clang` for those CPU toolchains. The CUDA presets
+also require CUDA Toolkit 13.5.1 and build a mixed C++/CUDA consumer without
+running its kernel:
+
+```sh
+cmake --preset linux-gcc-cuda
+ctest --preset linux-gcc-cuda --parallel
+```
+
+`windows-msvc-cuda` is the corresponding Windows preset. `local-gpu` selects
+the native CUDA architecture for physical GPU diagnostics. All preset build
+trees are under `build/<preset-name>/`. On Windows, start from a shell with
+the MSVC environment initialized.
+
+The original direct commands from the repository root remain available:
 
 ```sh
 cmake -S tests -B build/tests -G Ninja -DBAMBOO_TEST_CPM_MODULE=/path/to/CPM.cmake
@@ -49,8 +75,5 @@ ctest --test-dir build/tests -N
 ctest --test-dir build/tests --output-on-failure --no-tests=error
 ```
 
-Pass the consumer compiler explicitly when the shell does not select one:
-
-```sh
-cmake -S tests -B build/tests -G Ninja -DBAMBOO_TEST_CXX_COMPILER=/path/to/c++
-```
+For direct runs, pass `-DBAMBOO_TEST_CXX_COMPILER=/path/to/c++` when the shell
+does not select the consumer compiler.

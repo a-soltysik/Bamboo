@@ -49,6 +49,8 @@ def reject(name, body, expected, children=None, languages="NONE"):
     command = [test["cmake"], "-S", source, "-B", build, "-G", test["generator"]]
     if test["platform"]:
         command.extend(["-A", test["platform"]])
+    if languages != "NONE" and test["cxx"]:
+        command.append(f"-DCMAKE_CXX_COMPILER={test['cxx']}")
     bamboo_test.expect_failure(f"Reject public registration {name}", command, expected)
     if (build / "apply-called.txt").exists() or (build / "validate-called.txt").exists():
         raise AssertionError("Rejected public registration invoked a feature callback.")
