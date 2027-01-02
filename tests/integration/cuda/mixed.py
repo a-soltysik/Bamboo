@@ -43,8 +43,9 @@ def main():
     if "nvcc" not in normalized_cuda or "ccbin" not in normalized_cuda or not any(arch in normalized_cuda for arch in ("compute_89", "sm_89")):
         raise AssertionError(f"NVCC command does not show the selected compiler, host compiler, and architecture: {cuda_command}")
     has_cxx23 = any(flag in cxx_command.lower() for flag in ("/std:c++23", "/std:c++latest")) if cxx_id == "MSVC" else "-std=c++23" in cxx_command.lower()
-    if not has_cxx23 or "-std=c++20" not in normalized_cuda:
-        raise AssertionError("Compiler commands do not show C++23 and CUDA C++20.")
+    has_cuda20 = any(flag in normalized_cuda for flag in ("-std=c++20", "--std=c++20"))
+    if not has_cxx23 or not has_cuda20:
+        raise AssertionError(f"Compiler commands do not show C++23 and CUDA C++20.\nC++: {cxx_command}\nCUDA: {cuda_command}")
 
     executable = build / ("mixed-cuda.exe" if cxx_id == "MSVC" else "mixed-cuda")
     if not executable.is_file():
