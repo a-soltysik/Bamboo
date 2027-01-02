@@ -22,6 +22,7 @@ endif()
 if(NOT CMAKE_CUDA_ARCHITECTURES STREQUAL "89")
     message(FATAL_ERROR "The mixed consumer must compile for architecture 89, got '${CMAKE_CUDA_ARCHITECTURES}'.")
 endif()
+file(WRITE "${CMAKE_BINARY_DIR}/compiler-identities.txt" "CXX_ID=${CMAKE_CXX_COMPILER_ID}\nCXX_COMPILER=${CMAKE_CXX_COMPILER}\nCUDA_ID=${CMAKE_CUDA_COMPILER_ID}\nCUDA_COMPILER=${CMAKE_CUDA_COMPILER}\nCUDA_HOST_COMPILER=${CMAKE_CUDA_HOST_COMPILER}\n")
 
 add_executable(mixed-cuda main.cpp Kernel.cu)
 set_target_properties(mixed-cuda PROPERTIES

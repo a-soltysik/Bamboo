@@ -31,9 +31,11 @@ def main():
                 return line.split("=", 1)[1]
         raise AssertionError(f"CMake cache is missing {name}.")
 
-    cxx_id = cached("CMAKE_CXX_COMPILER_ID")
-    if cxx_id not in ("GNU", "MSVC") or cached("CMAKE_CUDA_COMPILER_ID") != "NVIDIA":
-        raise AssertionError(f"Unexpected compiler IDs: C++={cxx_id}, CUDA={cached('CMAKE_CUDA_COMPILER_ID')}.")
+    identities = dict(line.split("=", 1) for line in (build / "compiler-identities.txt").read_text(encoding="utf-8").splitlines())
+    cxx_id = identities["CXX_ID"]
+    cuda_id = identities["CUDA_ID"]
+    if cxx_id not in ("GNU", "MSVC") or cuda_id != "NVIDIA":
+        raise AssertionError(f"Unexpected compiler IDs: C++={cxx_id}, CUDA={cuda_id}.")
     if cached("CMAKE_CUDA_ARCHITECTURES") != "89" or cached("CMAKE_BUILD_TYPE") != "Debug":
         raise AssertionError("The CUDA architecture or default consumer build type is incorrect.")
 
@@ -48,9 +50,9 @@ def main():
     if not executable.is_file():
         raise AssertionError(f"The mixed executable was not linked: {executable}")
     evidence = [
-        f"C++ compiler: {cached('CMAKE_CXX_COMPILER')} ({cxx_id})",
-        f"CUDA compiler: {cached('CMAKE_CUDA_COMPILER')} ({cached('CMAKE_CUDA_COMPILER_ID')})",
-        f"CUDA host compiler: {cached('CMAKE_CUDA_HOST_COMPILER')}",
+        f"C++ compiler: {identities['CXX_COMPILER']} ({cxx_id})",
+        f"CUDA compiler: {identities['CUDA_COMPILER']} ({cuda_id})",
+        f"CUDA host compiler: {identities['CUDA_HOST_COMPILER']}",
         f"CUDA architectures: {cached('CMAKE_CUDA_ARCHITECTURES')}",
         f"C++ command: {cxx_command}",
         f"CUDA command: {cuda_command}",

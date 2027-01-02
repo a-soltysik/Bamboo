@@ -6,9 +6,9 @@ import bamboo_test
 
 
 def compiler_identity(build, selected):
-    cache = (build / "CMakeCache.txt").read_text(encoding="utf-8").splitlines()
-    compiler_id = next(line.split("=", 1)[1] for line in cache if line.startswith("CMAKE_CXX_COMPILER_ID:"))
-    compiler = next(line.split("=", 1)[1] for line in cache if line.startswith("CMAKE_CXX_COMPILER:"))
+    identity = dict(line.split("=", 1) for line in (build / "compiler-identity.txt").read_text(encoding="utf-8").splitlines())
+    compiler_id = identity["ID"]
+    compiler = identity["COMPILER"]
     expected = {"cl": "MSVC", "cl.exe": "MSVC", "g++": "GNU", "clang++": "Clang"}.get(Path(selected).name.lower())
     if expected and compiler_id != expected:
         raise AssertionError(f"Selected compiler {selected} resolved to {compiler_id}, expected {expected}.")

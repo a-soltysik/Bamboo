@@ -23,31 +23,31 @@ jobs:
             os: windows-2025
             compiler: msvc
             preset: windows-msvc
-            cmake-version: 'true'
+            cmake-version: '4.5.2'
             cuda: 'false'
           - name: Linux GCC
             os: ubuntu-26.04
             compiler: gcc
             preset: linux-gcc
-            cmake-version: 'true'
+            cmake-version: '4.5.2'
             cuda: 'false'
           - name: Linux Clang
             os: ubuntu-26.04
             compiler: clang
             preset: linux-clang
-            cmake-version: 'true'
+            cmake-version: '4.5.2'
             cuda: 'false'
           - name: Linux GCC CUDA
             os: ubuntu-26.04
             compiler: gcc
             preset: linux-gcc-cuda
-            cmake-version: 'true'
+            cmake-version: '4.5.2'
             cuda: 'true'
           - name: Windows MSVC CUDA
             os: windows-2025
             compiler: msvc
             preset: windows-msvc-cuda
-            cmake-version: 'true'
+            cmake-version: '4.5.2'
             cuda: 'true'
           - name: Linux GCC CMake 3.31
             os: ubuntu-26.04

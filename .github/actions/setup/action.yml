@@ -6,7 +6,7 @@ inputs:
     required: true
   cmake-version:
     description: CMake and CTest release to install
-    default: 'true'
+    default: '4.5.2'
   cuda:
     description: Install CUDA Toolkit 13.5.1
     default: 'false'
@@ -92,7 +92,7 @@ runs:
       uses: actions/cache@v5
       with:
         path: C:\Program Files\NVIDIA GPU Computing Toolkit\CUDA\v13.5
-        key: windows-2025-x64-cuda-13.5.1-nvcc-cudart-cccl-v1
+        key: windows-2025-x64-cuda-13.5.1-nvcc-cudart-cccl-crt-v2
     - name: Install Windows CUDA Toolkit 13.5.1
       if: inputs.cuda == 'true' && runner.os == 'Windows' && steps.cuda-windows-cache.outputs.cache-hit != 'true'
       shell: pwsh
@@ -100,7 +100,7 @@ runs:
         $ErrorActionPreference = 'Stop'
         $installer = Join-Path $env:RUNNER_TEMP 'cuda-13.5.1-installer.exe'
         Invoke-WebRequest -Uri 'https://developer.download.nvidia.com/compute/cuda/13.5.1/local_installers/cuda_13.5.1_windows_x86_64.exe' -OutFile $installer
-        $arguments = @('-s', 'nvcc_13.5', 'cudart_13.5', 'cccl_13.5')
+        $arguments = @('-s', 'nvcc_13.5', 'cudart_13.5', 'cccl_13.5', 'crt_13.5')
         $installation = Start-Process -FilePath $installer -ArgumentList $arguments -Wait -PassThru -WindowStyle Hidden
         if ($installation.ExitCode -ne 0) { throw "CUDA installer failed with exit code $($installation.ExitCode)" }
         $cudaPath = Join-Path $env:ProgramFiles 'NVIDIA GPU Computing Toolkit\CUDA\v13.5'
@@ -138,7 +138,7 @@ runs:
         case '${{ inputs.compiler }}' in
           gcc) command -v g++; g++ --version ;;
           clang) command -v clang++; clang++ --version ;;
-          msvc) command -v cl; cl /Bv || true ;;
+          msvc) command -v cl; MSYS_NO_PATHCONV=1 cl /Bv || true ;;
         esac
         if [[ '${{ inputs.cuda }}' == true ]]; then
           command -v nvcc

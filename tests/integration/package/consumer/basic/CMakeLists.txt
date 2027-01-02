@@ -1,5 +1,6 @@
 cmake_minimum_required(VERSION 3.31)
 project(PackageInert LANGUAGES CXX)
+file(WRITE "${CMAKE_BINARY_DIR}/compiler-identity.txt" "ID=${CMAKE_CXX_COMPILER_ID}\nCOMPILER=${CMAKE_CXX_COMPILER}\n")
 
 if(NOT DEFINED BAMBOO_EXPECTED_STANDARD)
     set(BAMBOO_EXPECTED_STANDARD 23)
