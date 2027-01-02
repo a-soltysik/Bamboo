@@ -2,7 +2,7 @@
 
 [Task queue](../bamboo-implementation.md) - [Toolchain contract and feasibility evidence](../design.md#toolchain-setup)
 
-**Specification approved.** Execution depends on B01. No implementation authorized.
+**Specification approved.** B01 is complete. Implementation is authorized.
 
 ## Agreed scope
 

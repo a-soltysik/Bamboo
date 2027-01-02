@@ -1,0 +1,7 @@
+set(_nested_launcher "nested-consumer-launcher;argument with spaces")
+set(CMAKE_CXX_COMPILER_LAUNCHER "${_nested_launcher}")
+bamboo_setup()
+if(NOT "${CMAKE_CXX_COMPILER_LAUNCHER}" STREQUAL "${_nested_launcher}")
+    message(FATAL_ERROR "Repeated nested bamboo_setup() changed the nested consumer's launcher.")
+endif()
+file(WRITE "${CMAKE_BINARY_DIR}/nested-setup-state.txt" "setup-called;launcher-preserved")
