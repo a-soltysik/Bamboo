@@ -8,11 +8,11 @@
 
 Test C++ through its public API. CMake tests may exercise individual functions directly, including private `_bamboo_*` helpers. This permission does not require a separate test for every function or make internal commands public. Check observable results and diagnostics without duplicating implementation logic.
 
-**Approved CMake unit tests.** Include the module under test directly. Run script-compatible cases with `cmake -P`. Use a minimal configure project when a function needs targets or directory scope. For expected fatal errors, invoke the failing script or configure step in a separate process so the runner can verify its exit status and diagnostic.
+**Approved unit tests.** Write case scripts in Python using its standard library. Run CMake script-compatible cases with `cmake -P` from Python. Use a minimal configure project when a function needs targets or directory scope. For expected fatal errors, invoke the failing script or configure step in a separate process so the case can verify its exit status and diagnostic.
 
 **Approved CMake integration tests.** Use a tiny consumer and the public Bamboo entry points. Observe what a developer can see after CMake configures the consumer, the build runs or a program executes.
 
-**Approved CTest names.** Use `<kind>.<functionality>.<behavior>` for standalone Bamboo tests. Map `tests/unit/features/conflict-symmetry.cmake` to `unit.features.conflict-symmetry`. The first two segments match the directory names and corresponding labels. Keep consumer-generated test names under their own contracts.
+**Approved CTest names.** Use `<kind>.<functionality>.<behavior>` for standalone Bamboo tests. Map `tests/unit/features/conflict-symmetry.py` to `unit.features.conflict-symmetry`. The first two segments match the directory names and corresponding labels. Keep consumer-generated test names under their own contracts.
 
 Each CTest name describes one behavior. Keep steps that share state inside one test. For example, `integration.embed-resources.edit-one-input` builds twice, edits one resource, builds again and checks the result. It can run alone, in parallel or with `--rerun-failed`.
 
@@ -25,22 +25,22 @@ tests/
   CMakeLists.txt
   CMakePresets.json
   support/
-    Steps.cmake
+    bamboo_test.py
   unit/
     features/
-      registration-name.cmake
-      conflict-symmetry.cmake
+      registration-name.py
+      conflict-symmetry.py
   integration/
     features/
-      unknown-name.cmake
+      unknown-name.py
       consumer/CMakeLists.txt
     embed-resources/
-      edit-one-input.cmake
+      edit-one-input.py
       consumer/CMakeLists.txt
       consumer/main.cpp
       consumer/payload.txt
     package/
-      nested.cmake
+      nested.py
       consumer/CMakeLists.txt
       consumer/child/CMakeLists.txt
 ```
@@ -49,20 +49,20 @@ Configure `tests/` as a standalone CMake 3.31+ project with `LANGUAGES NONE` and
 
 ## Test registration
 
-**Approved test-only helper.** Register each case with `bamboo_add_test(<relative-script> [LABELS ...])`. Define the helper only in the standalone suite. Never load it from the Bamboo package entry point.
+**Approved test-only helper.** Register each case with `bamboo_add_test(<relative-script> [LABELS ...])`. Define the helper only in the standalone suite. It validates metadata, then calls `add_test()` with the Python interpreter, shared runner and case path. Never load it from the Bamboo package entry point.
 
 ```cmake
-bamboo_add_test(integration/package/nested.cmake)
-bamboo_add_test(unit/features/conflict-symmetry.cmake)
-bamboo_add_test(integration/warnings/cuda.cmake LABELS cuda)
-bamboo_add_test(integration/compute-sanitizer/memcheck.cmake LABELS cuda gpu compute-sanitizer)
+bamboo_add_test(integration/package/nested.py)
+bamboo_add_test(unit/features/conflict-symmetry.py)
+bamboo_add_test(integration/warnings/cuda.py LABELS cuda)
+bamboo_add_test(integration/compute-sanitizer/memcheck.py LABELS cuda gpu compute-sanitizer)
 ```
 
 Use environment labels and preset filters to select tests. All five shared presets exclude `env-gpu`. Run physical GPU diagnostics with the separate local preset and record device results for acceptance.
 
-**Approved script paths.** Require exactly three components relative to `tests/` matching `<kind>/<functionality>/<behavior>.cmake`, with `unit` or `integration` as the first component. Reject shorter or deeper paths during suite configuration before calling `add_test()`. Report the supplied path and expected form. This rule applies only to registered scripts. Consumer projects, input data and support files may be nested at any depth.
+**Approved script paths.** Require exactly three components relative to `tests/` matching `<kind>/<functionality>/<behavior>.py`, with `unit` or `integration` as the first component. Reject shorter or deeper paths during suite configuration before calling `add_test()`. Report the supplied path and expected form. This rule applies only to registered scripts. Consumer projects, input data and support files may be nested at any depth.
 
-**Approved script names.** Validate `<functionality>` and `<behavior>` separately against `^[a-z][a-z0-9]*(-[a-z0-9]+)*$`. Exclude the final `.cmake` extension from the check. Reject invalid names during suite configuration before registration. Identify the path, invalid component and expected spelling. Never normalize the input.
+**Approved script names.** Validate `<functionality>` and `<behavior>` separately against `^[a-z][a-z0-9]*(-[a-z0-9]+)*$`. Exclude the final `.py` extension from the check. Reject invalid names during suite configuration before registration. Identify the path, invalid component and expected spelling. Never normalize the input.
 
 **Approved reserved functionality names.** Reject `unit`, `integration` and every name beginning with `env-` in the second path component, including names with no corresponding environment label yet. This restriction applies only to `<functionality>`. The same strings remain valid as `<behavior>` and do not generate labels.
 
@@ -74,7 +74,9 @@ Use environment labels and preset filters to select tests. All five shared prese
 
 Call `add_test()` once with that name and the existing runner command. Set the test's `LABELS` to the first two components plus each validated environment label prefixed automatically with `env-`. Keep the registry and `LABELS` inputs unprefixed. The last example registers `integration.warnings.cuda` with `integration;warnings;env-cuda`. Only explicitly listed test scripts become cases.
 
-Each test runs `cmake -P` in a fresh process. Pass the absolute package source, case work directory, generator and selected toolchain inputs as separate arguments. The script includes `Steps.cmake` and calls ordinary CMake commands. Keep feature-specific observations in the case. Limit shared runner code to preparing the work directory, running commands and reporting unexpected outcomes. Add Python only for a demonstrated need such as structured trace analysis. Use its standard library.
+CTest runs each Python case in a fresh process through `tests/support/bamboo_test.py`. Pass the absolute package source, generator and selected toolchain inputs as separate arguments. Derive the case name from its path and its isolated work directory from CTest's working directory. The shared runner safely resets that directory and reports failed subprocesses; case scripts own feature-specific observations and invoke CMake with `subprocess`. Require a Python 3 interpreter when configuring the standalone suite. Use only the standard library.
+
+Package consumer fixtures receive a local CPM-compatible module through `BAMBOO_TEST_CPM_MODULE`. Include and call CPM only in those consumer fixtures. Do not prescribe a CPM version or download it from the test runner; a selected package case reports a missing test dependency if the module path is unset or invalid.
 
 ## CTest labels
 
@@ -84,7 +86,7 @@ Each test runs `cmake -P` in a fresh process. Pass the absolute package source, 
 
 **Approved external tools.** Add each tool to the shared environment registry when the first module introduces a test requiring it. Pass its unprefixed name via `LABELS` alongside other requirements. For example, B07 adds `clang-format` for real formatter runs and B17 uses `LABELS cuda gpu compute-sanitizer` for a device run. A case that only checks registration without the executable omits the tool requirement.
 
-**Approved tool discovery.** CTest labels select cases only. The shared runner isolates each case, runs commands and reports results. In integration tests, let the production Bamboo module discover and validate its own tools during consumer configuration. Neither the runner nor the test script may preflight those tools or substitute a separately discovered executable. The case script checks dependencies used exclusively by the test and reports any missing test dependency separately from a consumer failure.
+**Approved tool discovery.** CTest labels select cases only. The shared Python runner isolates each case, runs commands and reports results. In integration tests, let the production Bamboo module discover and validate its own tools during consumer configuration. Neither the runner nor the test script may preflight those tools or substitute a separately discovered executable. The case script checks dependencies used exclusively by the test and reports any missing test dependency separately from a consumer failure.
 
 **Approved missing-tool behavior.** Register and list tests without probing for case-specific tools. Locally and in CI, if a selected test requires an unavailable tool, fail that test and the CTest run. Name the case, missing executable and remedy. Never skip it automatically. Cases excluded from the run impose no tool requirements.
 
@@ -141,7 +143,7 @@ ctest --test-dir build/tests --rerun-failed --output-on-failure
 
 For CUDA cases, forward the [architecture selected by the preset](bamboo/B03-ci.md#shared-local-and-ci-presets) to the consumer configure command via `-DCMAKE_CUDA_ARCHITECTURES=<value>`. The standalone suite uses `LANGUAGES NONE` and does not detect a GPU itself.
 
-For single-configuration consumers, pass `-DCMAKE_BUILD_TYPE=Debug` to the consumer configure command unless the case specifies another build type. Pass only the chosen value. A dedicated Release case must explicitly select `Release`. Setting a cache entry only on the outer suite does not configure its child projects.
+For single-configuration consumers, pass `-DCMAKE_BUILD_TYPE=Debug` to the consumer configure command unless the case specifies another build type. Pass only the chosen value. A dedicated Release case must explicitly select `Release`. For multi-configuration generators, build and run consumer tests in `Debug` unless the case specifies another configuration. Setting a cache entry only on the outer suite does not configure its child projects.
 
 The suite itself has no compilation step. For preset runs, forward the explicit CXX and applicable CUDA and CUDA host compiler selections from the suite to each consumer before language enablement. Each consumer test uses the selected compiler and inherits the suite generator by default (Ninja for all presets). A case testing another generator may override it for that consumer alone. Verify the actual compiler ID in the consumer so a Windows job cannot silently test MinGW in place of MSVC. Test `bamboo_setup()` separately from an ordinary shell.
 

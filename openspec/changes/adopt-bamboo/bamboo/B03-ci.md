@@ -62,6 +62,8 @@ Each job must log the versions actually used for configuration, compilation and 
 
 B03 verifies mixed compilation and final linking on each runner. When B13 lands, repeat with separable compilation, device linking and IPO using the same minimal installation. Inspect actual commands. If a component is missing, record the failing command and evidence for the specific addition before expanding the installation.
 
+**Evidence-based Windows dependencies (2027-01-02).** The first CMake CUDA compiler-ID probe failed because `crt/host_config.h` was missing; adding `crt_13.5` supplied that header. The next probe reached NVCC's `cicc` invocation but failed with “The system cannot find the path specified” while `CICC_PATH` pointed to the absent `nvvm/bin`; add `nvvm_13.5`. Keep the installer cache key aligned with these components.
+
 ## Mixed CUDA smoke test
 
 **Approved scope.** Register a [consumer integration case](../bamboo-tests.md#test-registration) with `LABELS cuda` and no GPU requirement. Both CUDA presets must select it. Use a minimal consumer of the B01 package with these files.

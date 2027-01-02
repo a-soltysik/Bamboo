@@ -1,0 +1,29 @@
+# CMake build trees
+/build/
+/build-*/
+/cmake-build-*/
+
+# CMake-generated files
+CMakeCache.txt
+CMakeFiles/
+cmake_install.cmake
+CTestTestfile.cmake
+Testing/
+build.ninja
+compile_commands.json
+Makefile
+
+# Local IDE state
+.idea/
+.vs/
+CMakeUserPresets.json
+*.iml
+*.suo
+*.user
+
+# Python artifacts
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.venv/
+venv/

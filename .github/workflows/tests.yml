@@ -1,0 +1,79 @@
+name: Tests
+
+on:
+  push:
+    branches: [master]
+  pull_request:
+    branches: [master]
+  workflow_dispatch:
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  tests:
+    name: ${{ matrix.name }}
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - name: Windows MSVC
+            os: windows-2025
+            compiler: msvc
+            preset: windows-msvc
+            cmake-version: '4.5.2'
+            cuda: 'false'
+          - name: Linux GCC
+            os: ubuntu-26.04
+            compiler: gcc
+            preset: linux-gcc
+            cmake-version: '4.5.2'
+            cuda: 'false'
+          - name: Linux Clang
+            os: ubuntu-26.04
+            compiler: clang
+            preset: linux-clang
+            cmake-version: '4.5.2'
+            cuda: 'false'
+          - name: Linux GCC CUDA
+            os: ubuntu-26.04
+            compiler: gcc
+            preset: linux-gcc-cuda
+            cmake-version: '4.5.2'
+            cuda: 'true'
+          - name: Windows MSVC CUDA
+            os: windows-2025
+            compiler: msvc
+            preset: windows-msvc-cuda
+            cmake-version: '4.5.2'
+            cuda: 'true'
+          - name: Linux GCC CMake 3.31
+            os: ubuntu-26.04
+            compiler: gcc
+            preset: linux-gcc
+            cmake-version: '3.31.12'
+            cuda: 'false'
+    steps:
+      - uses: actions/checkout@v5
+      - uses: ./.github/actions/setup
+        with:
+          compiler: ${{ matrix.compiler }}
+          cmake-version: ${{ matrix.cmake-version }}
+          cuda: ${{ matrix.cuda }}
+      - name: Configure
+        working-directory: tests
+        run: cmake --preset ${{ matrix.preset }}
+      - name: Test
+        working-directory: tests
+        run: ctest --preset ${{ matrix.preset }} --parallel
+      - name: Show package compiler evidence
+        if: matrix.cuda != 'true'
+        shell: bash
+        run: cat "build/${{ matrix.preset }}/work/integration.package.inert/compiler-evidence.txt"
+      - name: Show mixed CUDA build evidence
+        if: matrix.cuda == 'true'
+        shell: bash
+        run: |
+          cat "build/${{ matrix.preset }}/work/integration.cuda.mixed/cuda-smoke-evidence.txt"

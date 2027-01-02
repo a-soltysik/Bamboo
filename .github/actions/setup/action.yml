@@ -1,0 +1,146 @@
+name: Setup Bamboo tools
+description: Install the test toolchain and optional minimal CUDA toolkit.
+inputs:
+  compiler:
+    description: Host compiler family (gcc, clang or msvc)
+    required: true
+  cmake-version:
+    description: CMake and CTest release to install
+    default: '4.5.2'
+  cuda:
+    description: Install CUDA Toolkit 13.5.1
+    default: 'false'
+runs:
+  using: composite
+  steps:
+    - name: Restore CPM source cache
+      uses: actions/cache@v5
+      with:
+        path: .cache/cpm
+        key: ${{ runner.os }}-cpm-v0.43.2-${{ hashFiles('tests/integration/**/consumer/**/CMakeLists.txt', 'tests/integration/package/consumer/CPM.cmake') }}
+        restore-keys: ${{ runner.os }}-cpm-v0.43.2-
+    - name: Prepare CPM module on Linux
+      if: runner.os == 'Linux'
+      shell: bash
+      run: |
+        set -euo pipefail
+        cache="$GITHUB_WORKSPACE/.cache/cpm"
+        module="$cache/CPM.cmake"
+        mkdir -p "$cache/sources"
+        if ! grep -Eq '(function|macro)\(CPMAddPackage' "$module" 2>/dev/null; then
+          curl -fsSLo "$module" https://github.com/cpm-cmake/CPM.cmake/releases/download/v0.43.2/CPM.cmake
+        fi
+        echo "BAMBOO_TEST_CPM_MODULE=$module" >> "$GITHUB_ENV"
+        echo "CPM_SOURCE_CACHE=$cache/sources" >> "$GITHUB_ENV"
+        echo "CPM.cmake v0.43.2: $module"
+    - name: Prepare CPM module on Windows
+      if: runner.os == 'Windows'
+      shell: pwsh
+      run: |
+        $ErrorActionPreference = 'Stop'
+        $cache = Join-Path $env:GITHUB_WORKSPACE '.cache/cpm'
+        New-Item -ItemType Directory -Force -Path (Join-Path $cache 'sources') | Out-Null
+        $module = Join-Path $cache 'CPM.cmake'
+        if (-not (Test-Path -LiteralPath $module) -or -not (Select-String -LiteralPath $module -Pattern '(function|macro)\(CPMAddPackage' -Quiet)) {
+          Invoke-WebRequest -Uri 'https://github.com/cpm-cmake/CPM.cmake/releases/download/v0.43.2/CPM.cmake' -OutFile $module
+        }
+        Add-Content -LiteralPath $env:GITHUB_ENV -Value "BAMBOO_TEST_CPM_MODULE=$module"
+        Add-Content -LiteralPath $env:GITHUB_ENV -Value "CPM_SOURCE_CACHE=$(Join-Path $cache 'sources')"
+        Write-Output "CPM.cmake v0.43.2: $module"
+    - uses: aminya/setup-cpp@v1.10.1
+      with:
+        compiler: ${{ inputs.compiler == 'clang' && 'llvm' || inputs.compiler }}
+        vcvarsall: ${{ inputs.compiler == 'msvc' }}
+        architecture: x64
+        cmake: ${{ inputs.cmake-version }}
+        setup-cpp: false
+    - name: Prepare Linux CUDA cache
+      if: inputs.cuda == 'true' && runner.os == 'Linux'
+      shell: bash
+      run: |
+        sudo mkdir -p /usr/local/cuda-13.5
+        sudo chown "$USER" /usr/local/cuda-13.5
+    - name: Restore Linux CUDA Toolkit 13.5.1
+      if: inputs.cuda == 'true' && runner.os == 'Linux'
+      id: cuda-linux-cache
+      uses: actions/cache@v5
+      with:
+        path: /usr/local/cuda-13.5
+        key: ubuntu-26.04-x64-cuda-13.5.1-cuda-minimal-build-13-5-v1
+    - name: Install Linux CUDA Toolkit 13.5.1
+      if: inputs.cuda == 'true' && runner.os == 'Linux' && steps.cuda-linux-cache.outputs.cache-hit != 'true'
+      shell: bash
+      run: |
+        curl -fsSLo "$RUNNER_TEMP/cuda-keyring.deb" https://developer.download.nvidia.com/compute/cuda/repos/ubuntu2604/x86_64/cuda-keyring_1.1-1_all.deb
+        sudo dpkg -i "$RUNNER_TEMP/cuda-keyring.deb"
+        sudo apt-get update
+        sudo apt-get install -y cuda-minimal-build-13-5=13.5.1-1
+        dpkg-query -W -f='${Version}\n' cuda-minimal-build-13-5 | sudo tee /usr/local/cuda-13.5/.bamboo-apt-package-version
+    - name: Expose and verify Linux CUDA Toolkit
+      if: inputs.cuda == 'true' && runner.os == 'Linux'
+      shell: bash
+      run: |
+        test "$(cat /usr/local/cuda-13.5/.bamboo-apt-package-version)" = '13.5.1-1'
+        echo /usr/local/cuda-13.5/bin >> "$GITHUB_PATH"
+        echo "CUDA_PATH=/usr/local/cuda-13.5" >> "$GITHUB_ENV"
+        echo "CUDA APT package: $(cat /usr/local/cuda-13.5/.bamboo-apt-package-version)"
+        /usr/local/cuda-13.5/bin/nvcc --version
+        /usr/local/cuda-13.5/bin/nvcc --version | grep -q 'release 13.5, V13.5.79'
+    - name: Restore Windows CUDA Toolkit 13.5.1
+      if: inputs.cuda == 'true' && runner.os == 'Windows'
+      id: cuda-windows-cache
+      uses: actions/cache@v5
+      with:
+        path: C:\Program Files\NVIDIA GPU Computing Toolkit\CUDA\v13.5
+        key: windows-2025-x64-cuda-13.5.1-nvcc-cudart-cccl-crt-nvvm-v3
+    - name: Install Windows CUDA Toolkit 13.5.1
+      if: inputs.cuda == 'true' && runner.os == 'Windows' && steps.cuda-windows-cache.outputs.cache-hit != 'true'
+      shell: pwsh
+      run: |
+        $ErrorActionPreference = 'Stop'
+        $installer = Join-Path $env:RUNNER_TEMP 'cuda-13.5.1-installer.exe'
+        Invoke-WebRequest -Uri 'https://developer.download.nvidia.com/compute/cuda/13.5.1/local_installers/cuda_13.5.1_windows_x86_64.exe' -OutFile $installer
+        $arguments = @('-s', 'nvcc_13.5', 'cudart_13.5', 'cccl_13.5', 'crt_13.5', 'nvvm_13.5')
+        $installation = Start-Process -FilePath $installer -ArgumentList $arguments -Wait -PassThru -WindowStyle Hidden
+        if ($installation.ExitCode -ne 0) { throw "CUDA installer failed with exit code $($installation.ExitCode)" }
+        $cudaPath = Join-Path $env:ProgramFiles 'NVIDIA GPU Computing Toolkit\CUDA\v13.5'
+        Set-Content -LiteralPath (Join-Path $cudaPath '.bamboo-installer-release') -Value '13.5.1'
+    - name: Expose and verify Windows CUDA Toolkit
+      if: inputs.cuda == 'true' && runner.os == 'Windows'
+      shell: pwsh
+      run: |
+        $ErrorActionPreference = 'Stop'
+        $cudaPath = Join-Path $env:ProgramFiles 'NVIDIA GPU Computing Toolkit\CUDA\v13.5'
+        $nvcc = Join-Path $cudaPath 'bin\nvcc.exe'
+        if ((Get-Content -LiteralPath (Join-Path $cudaPath '.bamboo-installer-release') -Raw).Trim() -ne '13.5.1') { throw 'Restored CUDA installer release is not 13.5.1.' }
+        if (-not (Test-Path -LiteralPath $nvcc)) { throw "CUDA compiler missing: $nvcc" }
+        Add-Content -LiteralPath $env:GITHUB_PATH -Value (Join-Path $cudaPath 'bin')
+        Add-Content -LiteralPath $env:GITHUB_ENV -Value "CUDA_PATH=$cudaPath"
+        Write-Output 'CUDA installer release: 13.5.1'
+        $version = & $nvcc --version
+        $version
+        if (($version -join [Environment]::NewLine) -notmatch 'release 13\.5, V13\.5\.79') { throw 'Unexpected NVCC version; expected CUDA 13.5.79.' }
+    - name: Report toolchain versions
+      shell: bash
+      run: |
+        set -euo pipefail
+        cmake_version="$(cmake --version | head -n 1 | awk '{print $3}')"
+        ctest_version="$(ctest --version | head -n 1 | awk '{print $3}')"
+        echo "CMake $cmake_version"
+        echo "CTest $ctest_version"
+        test "$cmake_version" = "$ctest_version"
+        expected='${{ inputs.cmake-version }}'
+        if [[ "$expected" != true && "$cmake_version" != "$expected" ]]; then
+          echo "Expected CMake $expected, got $cmake_version" >&2
+          exit 1
+        fi
+        echo "Ninja $(ninja --version)"
+        case '${{ inputs.compiler }}' in
+          gcc) command -v g++; g++ --version ;;
+          clang) command -v clang++; clang++ --version ;;
+          msvc) command -v cl; MSYS_NO_PATHCONV=1 cl /Bv || true ;;
+        esac
+        if [[ '${{ inputs.cuda }}' == true ]]; then
+          command -v nvcc
+          nvcc --version
+        fi

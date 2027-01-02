@@ -29,6 +29,22 @@ Each row includes implementation, automated positive and negative tests in the s
 | B05 | B02 | Implement [custom options and warnings](bamboo/B05-compiler-options.md). Prove visibility, host/device routing and independent escalation. Keep candidate diagnostics separate from approved flags. Record Panda-specific investigations for M2.2. |
 | B06 | B02 | Implement [cache visibility](bamboo/B06-cache-visibility.md). Compare basic and advanced cache listings across reconfiguration. Preserve user values and reject selection below the top level. |
 
+**B01 local evidence (2026-12-30).** Windows: CMake/CTest 4.4.2, Visual Studio 18 2026 x64, compiler ID MSVC; 6/6 CTest cases passed in parallel. Ubuntu WSL: CMake/CTest 4.2.3, GCC 16.0.1, Ninja 1.13.2; 6/6 passed in parallel. B03's Linux/GCC compatibility job supplies the separate CMake 3.31.x evidence.
+
+**B02.1 local evidence (2026-12-30).** The expanded suite passed 10/10 cases in parallel on both the Windows/MSVC and Ubuntu WSL/GCC configurations above. The standalone package root still configures with `LANGUAGES NONE` and has no C/C++ compiler entries in its cache.
+
+**B02.2 local evidence (2026-12-30).** The expanded suite passed 14/14 cases in parallel on both Windows/MSVC and Ubuntu WSL/GCC. Conflict declarations were tested without feature selection; the package reuse and pre-project B01 cases also passed.
+
+**B02.3 local evidence (2026-12-30).** The expanded suite passed 16/16 cases in parallel on both Windows/MSVC and Ubuntu WSL/GCC. Same-named project state, empty configured state, cross-directory reads, target selection state and unregistered targets were covered.
+
+**B02.4 local evidence (2026-12-30).** The expanded suite passed 27/27 cases in parallel on both Windows/MSVC and Ubuntu WSL/GCC. Public empty-list, duplicate-call, unknown-name, alias, import, unsupported-type and cross-project ownership cases all passed.
+
+**B02.5 local evidence (2026-12-30).** The expanded suite passed 43/43 cases in parallel on Windows/MSVC with CMake/CTest 4.4.2 and on Ubuntu WSL/GCC with CMake/CTest 4.2.3 and Ninja 1.13.2. The added empty-project `FEATURES` control also passed separately on both configurations. Effective membership, order, scope, exclusion precedence, conflicts and target-type compatibility were checked without invoking callbacks; callback and tool-probe observations remain in B02.6. CMake 3.31.x remains assigned to the Linux/GCC job in B03.
+
+**B02.6 local evidence (2026-12-30).** The complete B01-B02 suite passed 53/53 cases in parallel on Windows/MSVC with CMake/CTest 4.4.2 and Ubuntu WSL/GCC with CMake/CTest 4.2.3 and Ninja 1.13.2. Fixture coverage verified callback signatures, project-local required parameters, whole-selection validation before application, registry-order application, conditional conflicts and effective-state queries.
+
+**B02.7 local evidence (2026-12-30).** The same 53/53 suite passed on both toolchains. Finalization ran once for each participating project, included targets added in later sibling directories, isolated same-named nested projects and rebuilt cleanly on reconfiguration of the same build tree. The package integration case confirms no fixture features are registered in the production package. Production feature behavior remains for B05 and later tasks.
+
 ## Project checks
 
 | ID | Depends on | Work and exit check |
