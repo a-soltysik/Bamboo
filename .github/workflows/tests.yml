@@ -69,6 +69,7 @@ jobs:
         working-directory: tests
         run: ctest --preset ${{ matrix.preset }} --parallel
       - name: Show package compiler evidence
+        if: matrix.cuda != 'true'
         shell: bash
         run: cat "build/${{ matrix.preset }}/work/integration.package.inert/compiler-evidence.txt"
       - name: Show mixed CUDA build evidence
