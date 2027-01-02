@@ -4,8 +4,8 @@ import package_support as package
 def main():
     package.configure("project-no-arguments", '''
         get_property(_registered GLOBAL PROPERTY _BAMBOO_GLOBAL_REGISTERED_FEATURES)
-        if(_registered)
-            message(FATAL_ERROR "Unmodified Bamboo package exposes fixture features: ${_registered}.")
+        if(NOT "${_registered}" STREQUAL "warnings;warnings-as-errors")
+            message(FATAL_ERROR "Unexpected Bamboo feature registry: ${_registered}.")
         endif()
         add_library(worker INTERFACE)
         add_library(plain INTERFACE)

@@ -28,17 +28,47 @@ consumer pin is pending the B25 adoption review.
 ## Configure a consumer
 
 Call `bamboo_configure_project()` before registering targets and
-`bamboo_configure_target()` after creating each target. Feature names and
-options are documented as features are added. This version does not yet include
-production features.
+`bamboo_configure_target()` after creating each target. `warnings` and
+`warnings-as-errors` are independently selectable project or target features.
+Both apply privately to C++ and NVIDIA CUDA compilation, never to C. Warning
+flags follow the approved compiler baseline in Bamboo; the escalation feature
+adds only the compiler's error-on-warning option.
 
 ```cmake
-project(consumer LANGUAGES CXX)
-bamboo_configure_project()
+project(consumer LANGUAGES CXX CUDA)
+bamboo_configure_project(FEATURES warnings warnings-as-errors)
 
-add_library(core INTERFACE)
+add_library(core STATIC core.cpp kernel.cu)
 bamboo_configure_target(core)
+
+# Keep consumer flags separate from the warnings features.
+bamboo_compile_options(core PRIVATE
+    MSVC /fp:fast
+    GCC -ffast-math
+    CLANG -ffast-math
+    NVCC --use_fast_math
+    NVCC_HOST_MSVC /fp:fast
+    NVCC_HOST_GCC -ffast-math
+)
 ```
+
+This example enables CUDA for the mixed target. A pure C++ consumer can use
+`project(consumer LANGUAGES CXX)` and omit the CUDA selectors and CUDA target
+sources.
+
+`bamboo_compile_options(<target> <PRIVATE|PUBLIC|INTERFACE> ...)` requires one
+visibility directly after the target. Its selectors are `MSVC`, `GCC` and
+`CLANG` for C++ compilation, `NVCC` for CUDA compilation, and
+`NVCC_HOST_MSVC` or `NVCC_HOST_GCC` for the host compiler used by NVCC. Only the
+matching compiler and language receive each option. Use separate calls for
+different visibility. C options remain under consumer control.
+
+`warnings` uses `/W4` plus the approved additional diagnostics on MSVC, the
+approved C++ warning lists on GCC and Clang, and the NVCC plus matching host
+warning lists for CUDA. `warnings-as-errors` is independent and adds `/WX`,
+`-Werror`, or `--Werror=all-warnings` with the corresponding host escalation.
+Both features are private to each selected target; exclude only
+`warnings-as-errors` to keep warnings without escalation.
 
 See [`LICENSE`](LICENSE) for the MIT license.
 
