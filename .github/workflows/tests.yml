@@ -77,6 +77,10 @@ jobs:
         shell: bash
         run: |
           cat "build/${{ matrix.preset }}/work/integration.cuda.mixed/cuda-smoke-evidence.txt"
+      - name: Show CUDA warning evidence
+        if: matrix.cuda == 'true'
+        shell: bash
+        run: cat "build/${{ matrix.preset }}/work/integration.warnings.cuda/compiler-options-evidence.txt"
       - name: Show plain-shell MSVC setup evidence
         if: matrix.preset == 'windows-msvc'
         shell: bash

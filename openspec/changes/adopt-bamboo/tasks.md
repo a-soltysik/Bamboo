@@ -17,6 +17,8 @@
 
 **B04 local evidence (2027-01-02).** Windows x64, CMake/CTest 4.4.2, Ninja 1.13.2 and MSVC 19.51.36260.0. All six Windows CPU setup cases passed, including package-load inertness, plain-PowerShell configure/build/reconfigure/clean rebuild/no-op, refreshed environment use by a separate process, explicit MSVC and GNU compilers, `CC`/`CXX`, toolchain and launcher preservation, nested setup calls and isolated missing-MSVC failure. The Windows CUDA setup case passed with NVCC 13.4.92 and verified cross-file device linking plus final executable linking without running a kernel. The unit test covers Linux and non-Ninja no-op behavior; the live Linux preset remains in the CI matrix. Local WSL was unavailable because the WSL service denied distro enumeration.
 
+**B05 local evidence (2027-01-02).** Windows x64, CMake/CTest 4.4.2 and MSVC 19.51.36260.0: the full Windows CPU preset passed 61/61 cases and the Windows CUDA preset passed 3/3 cases. The new CPU option-routing and warning cases also passed with MSYS2 GCC 16.1.0 and Clang 22.1.8 (2/2 each). Local NVCC 13.4.92/MSVC compiled the mixed routing fixture, forwarded the matching host selector via `-Xcompiler`, reported NVCC #20198-D and MSVC C4100 at their originating stages, escalated both, and built the corrected control. Evidence is written under `build/windows-msvc-cuda/work/integration.warnings.cuda/compiler-options-evidence.txt`. B05 remains open until the required CUDA Toolkit 13.5.1 cases pass on both B03 CUDA CI runners.
+
 ## 2. Project checks
 
 - [ ] 2.1 Complete [B05](bamboo/B05-compiler-options.md); inspect C++ and CUDA option routing and verify independent warning escalation on selected targets.

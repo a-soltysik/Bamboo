@@ -78,7 +78,7 @@ def expect_failure(phase, command, expected, cwd=None, timeout=300):
     return result
 
 
-def configure(source, build, extra=(), compiler=True, env=None):
+def configure_command(source, build, extra=(), compiler=True):
     test = context()
     command = [test["cmake"], "-S", source, "-B", build, "-G", test["generator"]]
     if test["platform"]:
@@ -98,7 +98,11 @@ def configure(source, build, extra=(), compiler=True, env=None):
                 command.append(f"-D{name}={value}")
         command.append(f"-DCMAKE_BUILD_TYPE={test['configuration']}")
     command.extend(str(arg) for arg in extra)
-    return run(f"Configure {source}", command, env=env)
+    return command
+
+
+def configure(source, build, extra=(), compiler=True, env=None):
+    return run(f"Configure {source}", configure_command(source, build, extra, compiler), env=env)
 
 
 def build(build_dir, env=None):
