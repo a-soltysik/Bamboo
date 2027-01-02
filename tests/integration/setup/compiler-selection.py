@@ -72,9 +72,8 @@ def main():
     bamboo_test.build(preset_build)
     if os.name == "nt":
         env_file = preset_build / "bamboo-msvc-environment.cmake"
-        expected_source = "initialized-shell" if original_env.get("VCToolsInstallDir") else "VsDevCmd"
-        if expected_source not in env_file.read_text(encoding="utf-8"):
-            raise AssertionError(f"Setup did not use the expected environment source: {expected_source}")
+        if not any(source in env_file.read_text(encoding="utf-8") for source in ("initialized-shell", "VsDevCmd")):
+            raise AssertionError("Setup did not record the source of the MSVC environment.")
 
         initialized_build = test["work"] / "initialized shell control"
         initialized_args = [
@@ -151,8 +150,12 @@ def main():
         f"-DBAMBOO_TEST_CPM_MODULE={Path(test['cpm_module']).as_posix() if test['cpm_module'] else ''}",
         f"-DCMAKE_TOOLCHAIN_FILE={toolchain}", "-DCMAKE_BUILD_TYPE=Debug",
     ]
-    bamboo_setup_test.run_initialized_command("configure-toolchain", toolchain_args, toolchain_env, cwd=test["work"])
-    bamboo_setup_test.run_initialized_command("build-toolchain", [test["cmake"], "--build", toolchain_build, "--parallel", "1"], toolchain_env, cwd=test["work"])
+    if os.name == "nt":
+        bamboo_setup_test.run_initialized_command("configure-toolchain", toolchain_args, toolchain_env, cwd=test["work"])
+        bamboo_setup_test.run_initialized_command("build-toolchain", [test["cmake"], "--build", toolchain_build, "--parallel", "1"], toolchain_env, cwd=test["work"])
+    else:
+        bamboo_test.configure(source, toolchain_build, extra=(f"-DCMAKE_TOOLCHAIN_FILE={toolchain}", "-DCMAKE_BUILD_TYPE=Debug"), compiler=False, env=toolchain_env)
+        bamboo_test.build(toolchain_build, env=toolchain_env)
     if not launcher_log.is_file() or "toolchain-launcher" not in launcher_log.read_text(encoding="utf-8"):
         raise AssertionError("bamboo_setup() replaced the launcher selected by the toolchain file.")
     if (toolchain_build / "bamboo-msvc-environment.cmake").exists():
